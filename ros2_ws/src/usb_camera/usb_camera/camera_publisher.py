@@ -28,7 +28,7 @@ class USBCamera(Node):
             qos
         )
 
-        self.cap = cv2.VideoCapture('/dev/video2', cv2.CAP_V4L2)
+        self.cap = cv2.VideoCapture('/dev/video0', cv2.CAP_V4L2)
 
         if not self.cap.isOpened():
             raise RuntimeError('Could not open USB camera')

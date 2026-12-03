@@ -9,8 +9,8 @@ class ESP32Bridge(Node):
 
     def __init__(self):
         super().__init__('esp32_bridge')
-
-        self.declare_parameter('port', '/dev/ttyACM0')
+        # self.declare_parameter('port', '/dev/ttyACM0') #ESP32S3
+        self.declare_parameter('port', '/dev/ttyUSB0')
         self.declare_parameter('baud_rate', 115200)
 
         port = self.get_parameter('port').value

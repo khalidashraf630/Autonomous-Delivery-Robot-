@@ -28,7 +28,7 @@ class USBCamera(Node):
             qos
         )
 
-        self.cap = cv2.VideoCapture('/dev/video0', cv2.CAP_V4L2)
+        self.cap = cv2.VideoCapture('/dev/video2', cv2.CAP_V4L2)
 
         if not self.cap.isOpened():
             raise RuntimeError('Could not open USB camera')
@@ -60,7 +60,9 @@ class USBCamera(Node):
 
         if not ret:
             return
-
+        # Correct horizontal camera mirroring
+        frame = cv2.flip(frame, 1)
+        
         msg = self.bridge.cv2_to_imgmsg(frame, encoding='bgr8')
         t2 = time.perf_counter()
 

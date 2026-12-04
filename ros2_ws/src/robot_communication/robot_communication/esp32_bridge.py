@@ -30,7 +30,7 @@ class ESP32Bridge(Node):
             Float32,
             '/line_error',
             self.error_callback,
-            10
+            1
         )
 
         self.target_sub = self.create_subscription(
@@ -42,7 +42,7 @@ class ESP32Bridge(Node):
 
         # TEST ONLY: Read responses from ESP32
         self.read_timer = self.create_timer(
-            0.05,
+            0.01,
             self.read_from_esp32
         )
 

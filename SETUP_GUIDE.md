@@ -149,6 +149,8 @@ ros2 topic pub --once /target_aruco_id std_msgs/msg/Int32 "{data: 2}"
 
 Replace `2` with the desired marker ID.
 
+The system uses the DICT_4X4_50 dictionary, which supports marker IDs from 0 to 49.
+
 ### 4. Monitor the Target Detection Event
 
 Open Terminal 3 and run:
@@ -167,6 +169,57 @@ data: TARGET_REACHED:2:LEFT
 `LEFT` or `RIGHT` indicates the detected marker's position.
 
 **Note:** ArUco marker detection and the target arrival event are not fully working yet and still need testing and debugging.
+
+### 5. Monitor Line Error Messages
+
+Open Terminal 4 and run:
+
+```bash
+source ~/Projects/Autonomous-Delivery-Robot-/ros2_ws/install/setup.bash
+ros2 topic echo /rosout --field msg | grep --line-buffered -E "Sent message:|ESP32 RECEIVED:"
+```
+
+Expected output:
+
+```text
+Sent message: E:0.2500
+ESP32 RECEIVED:E:0.2500
+Sent message: E:-0.4906
+ESP32 RECEIVED:E:-0.4906
+```
+
+- `Sent message`: Line error sent from ROS2 to the ESP32.
+- `ESP32 RECEIVED`: Confirmation received from the ESP32.
+
+**Note:** ESP32 reception confirmations require the serial communication test code to be enabled.
+
+### 6. Monitor ArUco Arrival Messages
+
+Open Terminal 5 and run:
+
+```bash
+source ~/Projects/Autonomous-Delivery-Robot-/ros2_ws/install/setup.bash
+ros2 topic echo /rosout --field msg | grep --line-buffered "Sent arrival message:"
+```
+
+Expected output:
+
+```text
+Sent arrival message: A:2:L
+```
+
+Message format:
+
+```text
+A:<target_id>:<position>
+```
+
+- `A`: Target ArUco detected.
+- `target_id`: Detected target marker ID.
+- `L`: LEFT.
+- `R`: RIGHT.
+
+**Note:** Line error messages continue to be sent after target detection. ArUco arrival message handling on the ESP32 is not implemented yet.
 
 ### Notes
 

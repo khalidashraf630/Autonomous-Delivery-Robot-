@@ -2,11 +2,11 @@
 
 // 1-MOTOR PINS 
 
-#define PWM_LEFT
-#define DIR_LEFT
+#define PWM_LEFT 4
+#define DIR_LEFT 5
 
-#define PWM_RIGHT
-#define DIR_RIGHT
+#define PWM_RIGHT 6
+#define DIR_RIGHT 7
 
 
 // 2-UART COMMUNICATION
@@ -75,9 +75,9 @@ void handleMessage(char* msg) {
 // receive messages:
 void receiveFromPi() {
 
-    while (PI_LINK.available()) {
+    while (Serial.available()) {
 
-        char c = PI_LINK.read();
+        char c = Serial.read();
 
         if (c == '\n') {
             msgBuffer[msgIndex] = '\0';          

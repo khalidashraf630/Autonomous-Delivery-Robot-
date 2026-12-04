@@ -76,7 +76,7 @@ class LineDetector(Node):
         # (chat-GPT suggestion) stops here 
 
         # Image threshold for a black line
-        self.threshold_value = 15
+        self.threshold_value = 20
         self.min_contour_area = 10
 
         self.get_logger().info(

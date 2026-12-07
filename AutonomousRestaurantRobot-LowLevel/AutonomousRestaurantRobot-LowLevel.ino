@@ -12,14 +12,15 @@
 #define IR_BLACK HIGH
 
 // TURN SETTINGS
-#define TURN_DIR        1     // 1 = right, -1 = left (fixed for now)
 #define TURN_SPEED      80
-#define PRE_TURN_MS     500   //stand still this long before spinning
-#define TURN_90_MS      2500   //spin time for about 90 degrees (tune this)
-#define POST_TURN_MS    200   //stand still this long after spinning
-#define LOCKOUT_MS      800   // ignore the IRs after a turn
+#define PRE_TURN_MS     500
+#define TURN_90_MS      2500
+#define POST_TURN_MS    200
+#define LOCKOUT_MS      800
 
 unsigned long lastTurnEnd = 0;
+
+int pendingDir = 0;      // NEW: -1 = left, 0 = no direction yet, 1 = right
 
 // 2-UART COMMUNICATION
 #define PI_LINK Serial
@@ -63,9 +64,20 @@ void handleMessage(char* msg) {
         PI_LINK.println(Input, 4);
     }
 
+    //  A:<table>:<left|right>  direction for the next intersection ----
+    else if (msg[0] == 'A' && msg[1] == ':') {
+        char* dir = strrchr(msg, ':');            // the last colon
+        if (dir == msg + 1) return;               // only one colon = bad message
+        dir++;                                    // move to the word after it
+
+        if      (strcmp(dir, "left")  == 0) pendingDir = -1;
+        else if (strcmp(dir, "right") == 0) pendingDir =  1;
+    }
+
     // ---- S  stop ----
     else if (strcmp(msg, "S") == 0) {
         communicationActive = false;
+        pendingDir = 0;                           // forget the direction too
         stopMotors();
     }
 }
@@ -101,8 +113,8 @@ void setRightMotor(int speed) {
 // 6-MOVEMENT FUNCTIONS
 void moveForward(int speed)  { setLeftMotor(speed);  setRightMotor(speed);  }
 void moveBackward(int speed) { setLeftMotor(-speed); setRightMotor(-speed); }
-void turnLeft(int speed)     { setLeftMotor(-speed); setRightMotor(speed);  }   
-void turnRight(int speed)    { setLeftMotor(speed);  setRightMotor(-speed); }   
+void turnLeft(int speed)     { setLeftMotor(-speed); setRightMotor(speed);  }
+void turnRight(int speed)    { setLeftMotor(speed);  setRightMotor(-speed); }
 void stopMotors()            { setLeftMotor(0);      setRightMotor(0);      }
 
 // 7-PID MOTOR CONTROL
@@ -119,25 +131,28 @@ bool atIntersection() {
            digitalRead(IR_RIGHT) == IR_BLACK;
 }
 
-//wait without freezing the serial reading
+// wait without freezing the serial reading
 void waitMs(unsigned long ms) {
     unsigned long t = millis();
     while (millis() - t < ms) receiveFromPi();
 }
 
-//stop, pause, spin about 90 degrees, pause
+// stop, pause, spin about 90 degrees, pause
 void doTurn() {
-    stopMotors();
-    waitMs(PRE_TURN_MS);                 // the pause before the spin
+    int dir = pendingDir;       // copy the direction...
+    pendingDir = 0;             //...and clear it, so the next cross needs a new A:
 
-    if (TURN_DIR > 0) turnRight(TURN_SPEED);
-    else              turnLeft(TURN_SPEED);
-    waitMs(TURN_90_MS);                  // spin time = the angle
+    stopMotors();
+    waitMs(PRE_TURN_MS);
+
+    if (dir > 0) turnRight(TURN_SPEED);     // CHANGE: uses the camera's direction
+    else         turnLeft(TURN_SPEED);
+    waitMs(TURN_90_MS);
 
     stopMotors();
     waitMs(POST_TURN_MS);
 
-    myPID.SetMode(MANUAL);               // reset PID so it doesn't jolt
+    myPID.SetMode(MANUAL);
     myPID.SetMode(AUTOMATIC);
     lastTurnEnd = millis();
 }
@@ -171,7 +186,10 @@ void loop() {
     if (communicationActive &&
         millis() - lastMessageTime < COMM_TIMEOUT) {
 
-        if (millis() - lastTurnEnd > LOCKOUT_MS && atIntersection()) {
+        // CHANGE: only turn if a direction was received
+        if (pendingDir != 0 &&
+            millis() - lastTurnEnd > LOCKOUT_MS &&
+            atIntersection()) {
             doTurn();
             return;
         }

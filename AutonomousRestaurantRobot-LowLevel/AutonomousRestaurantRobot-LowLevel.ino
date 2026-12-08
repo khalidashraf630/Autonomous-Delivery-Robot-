@@ -70,8 +70,8 @@ void handleMessage(char* msg) {
         if (dir == msg + 1) return;               // only one colon = bad message
         dir++;                                    // move to the word after it
 
-        if      (strcmp(dir, "left")  == 0) pendingDir = -1;
-        else if (strcmp(dir, "right") == 0) pendingDir =  1;
+        if      (strcmp(dir, "R") == 0) pendingDir = -1;
+        else if (strcmp(dir, "L") == 0) pendingDir =  1;
     }
 
     // ---- S  stop ----

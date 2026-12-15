@@ -47,11 +47,19 @@ def generate_launch_description():
         output='screen'
     )
 
+    screen_node = Node(
+        package='robot_communication',
+        executable='arduino_bridge',
+        name='arduino_bridge',
+        output='screen'
+    )
+
     return LaunchDescription([
         camera_node,
         line_follower_node,
         aruco_detector_node,
         aruco_monitor_node,
         aruco_viewer_node,
-        esp32_node
+        esp32_node,
+        screen_node
     ])

@@ -9,7 +9,7 @@ class ESP32Bridge(Node):
 
     def __init__(self):
         super().__init__('esp32_bridge')
-        self.declare_parameter('port', '/dev/ttyACM0') #ESP32S3
+        self.declare_parameter('port', '/dev/ttyACM1') #ESP32S3
         # self.declare_parameter('port', '/dev/ttyUSB0')
         self.declare_parameter('baud_rate', 115200)
 
@@ -40,6 +40,13 @@ class ESP32Bridge(Node):
             10
         )
 
+        self.state_sub = self.create_subscription(
+            String,
+            '/robot_state',
+            self.state_callback,
+            10
+        )
+        
         # TEST ONLY: Read responses from ESP32
         self.read_timer = self.create_timer(
             0.01,
@@ -86,6 +93,21 @@ class ESP32Bridge(Node):
 
         self.get_logger().info(
             f'Sent arrival message: {serial_message.strip()}'
+        )
+
+    def state_callback(self, msg):
+        state = msg.data
+
+        if state == 'R':
+            serial_message = 'R\n'
+
+
+        self.serial_connection.write(
+            serial_message.encode('utf-8')
+        )
+
+        self.get_logger().info(
+            f'Sent state message: {serial_message.strip()}'
         )
 
     # TEST ONLY: Read confirmation from ESP32

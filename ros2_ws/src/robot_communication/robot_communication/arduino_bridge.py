@@ -3,7 +3,7 @@ import serial
 import time
 
 from rclpy.node import Node
-from std_msgs.msg import Int32
+from std_msgs.msg import Int32,String
 
 
 class ArduinoBridge(Node):
@@ -11,11 +11,22 @@ class ArduinoBridge(Node):
     def __init__(self):
         super().__init__('arduino_bridge')
 
-        self.declare_parameter('port', '/dev/ttyACM1')
+        self.declare_parameter('port', '/dev/ttyACM0')
         self.declare_parameter('baud_rate', 9600)
 
         port = self.get_parameter('port').value
         baud_rate = self.get_parameter('baud_rate').value
+
+        
+        self.go_back=False
+        self.last_table_number=None
+
+        self.state_publisher=self.create_publisher(
+            String,
+            '/robot_state',
+            10
+        )
+
 
         self.serial_connection = serial.Serial(
             port=port,
@@ -60,8 +71,18 @@ class ArduinoBridge(Node):
 
                 msg = Int32()
                 msg.data = target_id
+                if(target_id==self.last_table_number):
+                    self.go_back=not self.go_back
+                    
+                self.last_table_number = target_id
 
-                self.target_pub.publish(msg)
+                if not self.go_back:
+                    self.target_pub.publish(msg)
+                
+
+                if self.go_back:
+                    self.state_publisher.publish(String(data='R'))
+                    self.go_back=False
 
                 self.get_logger().info(
                     f'Target received: {target_id}'

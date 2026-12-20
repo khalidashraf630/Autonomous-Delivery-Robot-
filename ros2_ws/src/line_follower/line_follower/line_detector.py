@@ -239,14 +239,14 @@ class LineDetector(Node):
 
 
 
-        if middle_error is not None:
-            selected_error = middle_error
-            self.prev_middle_error = middle_error
+        if bottom_error is not None:
+            selected_error = bottom_error
+            self.prev_bottom_error = bottom_error
         else:
-            if bottom_error is not None:
-                selected_error = bottom_error
+            if middle_error is not None:
+                selected_error = middle_error
             else:
-                selected_error = self.prev_middle_error
+                selected_error = self.prev_bottom_error
 
         self.pid_follow(selected_error)
 

@@ -34,6 +34,12 @@ class ArucoDetector(Node):
             10
         )
 
+        self.target_publisher = self.create_publisher(
+            String,
+            '/target_aruco_event',
+            10
+        )
+
         self.last_detected_id = None
         self.last_detected_position = None
 
@@ -85,6 +91,16 @@ class ArucoDetector(Node):
                 position = 'LEFT'
             else:
                 position = 'RIGHT'
+
+            if marker_id == 0:
+                target_message = String()
+                target_message.data = f'TARGET_REACHED:0:{position}'
+
+                self.target_publisher.publish(target_message)
+
+                self.get_logger().info(
+                    f'Target 0 detected: {position}'
+                )
 
             id_message = Int32()
             id_message.data = marker_id
